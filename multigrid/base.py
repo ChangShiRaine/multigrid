@@ -744,7 +744,7 @@ class MultiGridEnv(gym.Env, RandomMixin, ABC):
                         continue
 
                     # Mark this cell to be highlighted
-                    highlight_mask[abs_i, abs_j] = True
+                    # highlight_mask[abs_i, abs_j] = True
 
         # Render the whole grid
         img = self.grid.render(

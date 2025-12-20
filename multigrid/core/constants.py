@@ -16,6 +16,16 @@ COLORS = {
     'purple': np.array([112, 39, 195]),
     'yellow': np.array([255, 255, 0]),
     'grey': np.array([100, 100, 100]),
+    'orange': np.array([255, 165, 0]),
+    'cyan': np.array([0, 255, 255]),
+    'magenta': np.array([255, 0, 255]),
+    'brown': np.array([139, 69, 19]),
+    'pink': np.array([255, 105, 180]),
+    'lime': np.array([50, 205, 50]),
+    'teal': np.array([0, 128, 128]),
+    'navy': np.array([0, 0, 128]),
+    'maroon': np.array([128, 0, 0]),
+    'olive': np.array([128, 128, 0]),
 }
 
 DIR_TO_VEC = [
@@ -58,6 +68,16 @@ class Color(str, IndexedEnum):
     purple = 'purple'
     yellow = 'yellow'
     grey = 'grey'
+    orange = 'orange'
+    cyan = 'cyan'
+    magenta = 'magenta'
+    brown = 'brown'
+    pink = 'pink'
+    lime = 'lime'
+    teal = 'teal'
+    navy = 'navy'
+    maroon = 'maroon'
+    olive = 'olive'
 
     @classmethod
     def add_color(cls, name: str, rgb: ndarray[np.uint8]):
