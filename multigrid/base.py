@@ -399,6 +399,9 @@ class MultiGridEnv(gym.Env, RandomMixin, ABC):
             order = self.np_random.random(size=self.num_agents).argsort()
 
         # Update agent states, grid states, and reward from actions
+        agent0_old_pos = self.agents[0].state.pos
+        agent1_old_pos = self.agents[1].state.pos
+        
         for i in order:
             if i not in actions:
                 continue
@@ -472,6 +475,11 @@ class MultiGridEnv(gym.Env, RandomMixin, ABC):
 
             else:
                 raise ValueError(f"Unknown action: {action}")
+        
+        # agent 0 and 1 must move together (there might case agent 0 hit a wall, agent 1 not, then keep both still) 
+        if (self.agents[0].state.pos == agent0_old_pos) + (self.agents[1].state.pos == agent1_old_pos) % 2 == 1:
+            self.agents[0].state.pos = agent0_old_pos
+            self.agents[1].state.pos = agent1_old_pos
 
         return rewards
 
@@ -607,7 +615,8 @@ class MultiGridEnv(gym.Env, RandomMixin, ABC):
         top: tuple[int, int] = None,
         size: tuple[int, int] = None,
         reject_fn: Callable[[MultiGridEnv, tuple[int, int]], bool] | None = None,
-        max_tries=math.inf) -> tuple[int, int]:
+        max_tries=math.inf,
+        given_pos: tuple[int, int] = None) -> tuple[int, int]:
         """
         Place an object at an empty position in the grid.
 
@@ -641,12 +650,16 @@ class MultiGridEnv(gym.Env, RandomMixin, ABC):
                 raise RecursionError("rejection sampling failed in place_obj")
 
             num_tries += 1
-
-            pos = (
-                self._rand_int(top[0], min(top[0] + size[0], self.grid.width)),
-                self._rand_int(top[1], min(top[1] + size[1], self.grid.height)),
-            )
-
+            
+            if given_pos is None:
+                pos = (
+                    self._rand_int(top[0], min(top[0] + size[0], self.grid.width)),
+                    self._rand_int(top[1], min(top[1] + size[1], self.grid.height)),
+                )
+            else:
+                pos = given_pos
+                break
+                
             # Don't place the object on top of another object
             if self.grid.get(*pos) is not None:
                 continue
@@ -683,12 +696,13 @@ class MultiGridEnv(gym.Env, RandomMixin, ABC):
         top=None,
         size=None,
         rand_dir=True,
-        max_tries=math.inf) -> tuple[int, int]:
+        max_tries=math.inf,
+        given_pos=None) -> tuple[int, int]:
         """
         Set agent starting point at an empty position in the grid.
         """
-        agent.state.pos = (-1, -1)
-        pos = self.place_obj(None, top, size, max_tries=max_tries)
+        # agent.state.pos = (-1, -1)
+        pos = self.place_obj(None, top, size, max_tries=max_tries, given_pos=given_pos)
         agent.state.pos = pos
 
         if rand_dir:

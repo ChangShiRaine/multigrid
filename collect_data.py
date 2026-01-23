@@ -18,8 +18,7 @@ grid_size = 8
 max_episode_steps = 100
 minari_root = "/scratch/cluster/zzwang_new/flam_data/multigrid"
 
-
-for num_agents in [1, 2, 4, 8, 16]:
+for num_agents in [4]:
     for data_version in [0, 1, 2]:
 
         if data_version == 0:               # train: 1M
@@ -31,7 +30,7 @@ for num_agents in [1, 2, 4, 8, 16]:
         else:
             raise ValueError(f"Invalid data version: {data_version}")
 
-        dataset_id = f"empty-agent_{num_agents}-v{data_version}"
+        dataset_id = f"joint-agent_{num_agents}-v{data_version}"
 
         if (Path(minari_root) / dataset_id).exists():
             continue
@@ -87,6 +86,7 @@ for num_agents in [1, 2, 4, 8, 16]:
             while True:
                 # this is where you would insert your policy / policies
                 actions = env.action_space.sample()
+                actions[1]= actions[0].copy()  # make agent 1 take the same action as agent 0
                 observations, rewards, terminations, truncations, infos = env.step(actions)
 
                 num_steps += 1

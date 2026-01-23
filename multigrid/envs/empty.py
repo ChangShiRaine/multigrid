@@ -4,8 +4,7 @@ from multigrid import MultiGridEnv
 from multigrid.core import Grid
 from multigrid.core.constants import Direction
 from multigrid.core.world_object import Goal
-
-
+import numpy as np
 
 class EmptyEnv(MultiGridEnv):
     """
@@ -160,11 +159,42 @@ class EmptyEnv(MultiGridEnv):
 
         # Place a goal square in the bottom-right corner
         self.put_obj(Goal(), width - 2, height - 2)
+        
+        agent0_start_pos = (np.random.randint(2, width-2),
+               np.random.randint(2, height-2), 
+            )
+        shift_options = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+        shift = shift_options[np.random.randint(0, 4)]
+        agent1_start_pos = (agent0_start_pos[0] + shift[0],
+                agent0_start_pos[1] + shift[1])
+        
+        # agent1_start_pos_options = [(agent0_start_pos[0] + shift_options[0][0], agent0_start_pos[1] + shift_options[0][1]),
+        #         (agent0_start_pos[0] + shift_options[1][0], agent0_start_pos[1] + shift_options[1][1]),
+        #         (agent0_start_pos[0] + shift_options[2][0], agent0_start_pos[1] + shift_options[2][1]),
+        #         (agent0_start_pos[0] + shift_options[3][0], agent0_start_pos[1] + shift_options[3][1]),
+        #     ]                   
+        
+        agent_start_dir = np.random.randint(0, 4)
+        
+        # print("Agent 0 tentative start pos: {}, Agent 1 tentative start pos: {}".format(agent0_start_pos, agent1_start_pos))
+        # print("Agent start dir: {}".format(agent_start_dir))
 
         # Place the agent
-        for agent in self.agents:
+        for idx, agent in enumerate(self.agents):
             if self.agent_start_pos is not None and self.agent_start_dir is not None:
                 agent.state.pos = self.agent_start_pos
-                agent.state.dir = self.agent_start_dir
+                agent.state.dir = self.agent_start_dir     
+            elif idx == 0:
+                agent.state.pos = agent0_start_pos
+                agent.state.dir = agent_start_dir
+                self.place_agent(agent,rand_dir=False, given_pos=agent0_start_pos)
+            elif idx == 1:
+                agent.state.pos = agent1_start_pos
+                agent.state.dir = agent_start_dir
+                self.place_agent(agent,rand_dir=False, given_pos=agent1_start_pos)
             else:
                 self.place_agent(agent)
+                
+            # print("Agent {} start pos: {}, dir: {}".format(idx, agent.state.pos, agent.state.dir))
+            
+                
